@@ -38,15 +38,15 @@ pub const INTERVAL: Duration = Duration::from_secs(5);
 /// What became of an OOBI.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Resolution {
-    /// It was fetched and what it serves was ingested.
+    /// It was fetched and at least one message it serves was accepted or already held.
     Resolved(Ingested),
     /// It was not found, or could not be fetched; it is asked for again later.
     Retrying {
         /// How many times it was asked for again, this time included.
         retries: u32,
     },
-    /// It is not an `http` or `https` URL, its server refused it, it serves no CESR stream, or it
-    /// was asked for again too many times.
+    /// It is not an `http` or `https` URL, its server refused it, it serves no CESR stream or one
+    /// the watcher kept nothing of, or it was asked for again too many times.
     Failed,
 }
 
@@ -151,8 +151,8 @@ impl<C: WitnessClient> Resolver<C> {
         }
         let watcher = Arc::clone(&self.watcher);
         match blocking(move || watcher.ingest(&fetched.body)).await {
-            Ok(ingested) => Ok(Resolution::Resolved(ingested)),
-            Err(WatcherError::Stream { .. }) => Ok(Resolution::Failed),
+            Ok(ingested) if ingested.took_any() => Ok(Resolution::Resolved(ingested)),
+            Ok(_) | Err(WatcherError::Stream { .. }) => Ok(Resolution::Failed),
             Err(error) => Err(error),
         }
     }

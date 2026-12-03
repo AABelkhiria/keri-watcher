@@ -549,6 +549,7 @@ async fn an_oobi_resolved_brings_the_log_and_the_witnesses_locations() -> Result
             Resolution::Resolved(Ingested {
                 processed: 3,
                 refused: 0,
+                escrowed: 0,
                 unescrowed: 0
             })
         )]
@@ -599,6 +600,47 @@ async fn an_unreachable_oobi_is_asked_again() -> Result<(), Failure> {
         resolve_once(OOBI, None).await?,
         vec![(OOBI.to_owned(), Resolution::Retrying { retries: 1 })]
     );
+    Ok(())
+}
+
+#[tokio::test]
+async fn an_oobi_serving_nothing_the_watcher_keeps_fails() -> Result<(), Failure> {
+    let world = world()?;
+    let stranger = signer(9, KeyTransferability::Transferable)?;
+    let event = world.event(1)?;
+    let forged = SignedMessageBuilder::new(event.serialized())
+        .controller_signatures(vec![
+            stranger.sign_indexed(event.raw(), SignaturePlacement::both_lists(0))?,
+        ])
+        .build()?
+        .into_bytes();
+    let ahead = world.signed(world.event(2)?)?;
+    let whole = world.signed(world.event(1)?)?;
+    let cut = whole.get(..whole.len() - 10).ok_or("short event")?.to_vec();
+    for body in [forged, ahead, cut] {
+        assert_eq!(
+            resolve_once(OOBI, Some((200, body))).await?,
+            vec![(OOBI.to_owned(), Resolution::Failed)]
+        );
+    }
+    Ok(())
+}
+
+/// A stream cut between two messages cannot be told from a complete one: what it holds is kept.
+#[tokio::test]
+async fn an_oobi_cut_between_two_messages_resolves_with_what_it_holds() -> Result<(), Failure> {
+    let world = world()?;
+    let first = world.signed(world.event(1)?)?;
+    for body in [first.clone(), world.signed(world.event(0)?)?] {
+        let resolutions = resolve_once(OOBI, Some((200, body))).await?;
+        assert!(
+            matches!(
+                resolutions.as_slice(),
+                [(_, Resolution::Resolved(ingested))] if ingested.processed == 1 && ingested.took_any()
+            ),
+            "{resolutions:?}"
+        );
+    }
     Ok(())
 }
 
