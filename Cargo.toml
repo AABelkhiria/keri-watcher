@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/keri-store-redb", "crates/keri-watch", "crates/keri-watcher", "crates/keri-watcher-systest"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.97"
 license = "Apache-2.0 OR MIT"
@@ -15,9 +15,9 @@ categories = ["cryptography"]
 keri-cesr = { version = "0.1.0", features = ["crypto"] }
 keri-kel = "0.1.0"
 keri-protocol = "0.2.0"
-keri-store-redb = { version = "0.1.0", path = "crates/keri-store-redb" }
-keri-watch = { version = "0.1.0", path = "crates/keri-watch" }
-keri-watcher = { version = "0.1.0", path = "crates/keri-watcher" }
+keri-store-redb = { version = "0.1.1", path = "crates/keri-store-redb" }
+keri-watch = { version = "0.1.1", path = "crates/keri-watch" }
+keri-watcher = { version = "0.1.1", path = "crates/keri-watcher" }
 redb = "4.4.0"
 
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
