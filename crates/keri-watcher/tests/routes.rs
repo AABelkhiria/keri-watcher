@@ -3,11 +3,11 @@
 
 use std::error::Error;
 use std::sync::Arc;
+use std::time::{Duration, UNIX_EPOCH};
 
 use axum::Router;
 use axum::body::Body;
 use axum::http::{HeaderValue, Request, StatusCode, header};
-use chrono::{DateTime, Utc};
 use http_body_util::BodyExt;
 use keri_cesr::crypto::digest::{Digest, DigestAlgorithm};
 use keri_cesr::crypto::signer::{SignaturePlacement, Signer};
@@ -63,7 +63,7 @@ fn announcing(locations: Vec<(Scheme, String)>) -> Result<(Router, IdentifierPre
     let identity = Identity::from_signer(signer(30, KeyTransferability::NonTransferable)?)?;
     let id = identity.prefix().clone();
     let kevery = Kevery::with_store(RedbStore::in_memory()?);
-    let at: DateTime<Utc> = STAMP.parse()?;
+    let at = UNIX_EPOCH + Duration::from_hours(447_072);
     let watcher = Watcher::new(identity, kevery, Box::new(move || at)).announcing(locations);
     Ok((http::router(Arc::new(watcher)), id))
 }

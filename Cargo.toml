@@ -21,7 +21,6 @@ keri-watcher = { version = "0.1.0", path = "crates/keri-watcher" }
 redb = "4.4.0"
 
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
-chrono = { version = "0.4.45", default-features = false, features = ["clock"] }
 http-body-util = "0.1.5"
 hyper = { version = "1.8.1", default-features = false, features = ["client", "http1", "http2"] }
 hyper-rustls = { version = "0.27.9", default-features = false, features = ["http1", "http2", "native-tokio", "ring"] }

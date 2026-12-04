@@ -6,11 +6,10 @@ use std::collections::HashMap;
 use std::error::Error;
 use std::future::Future;
 use std::sync::{Arc, Mutex, PoisonError};
-use std::time::Duration;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
-use chrono::{DateTime, TimeDelta, Utc};
 use http_body_util::BodyExt;
 use tower::ServiceExt;
 
@@ -38,6 +37,7 @@ use keri_watcher::{
 };
 
 const STAMP: &str = "2021-01-01T00:00:00.000000+00:00";
+const STAMP_SINCE_EPOCH: Duration = Duration::from_hours(447_072);
 const TIMEOUT: Duration = Duration::from_secs(5);
 
 type Failure = Box<dyn Error>;
@@ -248,19 +248,19 @@ fn sightings(reported: &[(IdentifierPrefix, &KeyEvent)]) -> Result<Vec<Sighting>
 
 /// A clock the test sets, starting at [`STAMP`].
 #[derive(Clone)]
-struct Time(Arc<Mutex<DateTime<Utc>>>);
+struct Time(Arc<Mutex<SystemTime>>);
 
 impl Time {
-    fn new() -> Result<Self, Failure> {
-        Ok(Self(Arc::new(Mutex::new(STAMP.parse()?))))
+    fn new() -> Self {
+        Self(Arc::new(Mutex::new(UNIX_EPOCH + STAMP_SINCE_EPOCH)))
     }
 
-    fn advance(&self, by: TimeDelta) {
+    fn advance(&self, by: Duration) {
         let mut at = self.0.lock().unwrap_or_else(PoisonError::into_inner);
         *at += by;
     }
 
-    fn now(&self) -> DateTime<Utc> {
+    fn now(&self) -> SystemTime {
         *self.0.lock().unwrap_or_else(PoisonError::into_inner)
     }
 }
@@ -275,7 +275,7 @@ fn empty_watcher(time: &Time) -> Result<Arc<Watcher>, Failure> {
 
 /// A watcher holding the controller's events up to `held` and the witnesses' locations.
 fn watcher(world: &World, held: &[&KeyEvent]) -> Result<Arc<Watcher>, Failure> {
-    let watcher = empty_watcher(&Time::new()?)?;
+    let watcher = empty_watcher(&Time::new())?;
     let mut stream = world.locations()?;
     for event in held {
         stream.extend(world.signed(event)?);
@@ -510,7 +510,7 @@ const OOBI: &str = "http://w0.example:5642/oobi/controller/witness";
 /// answer.
 async fn resolve_once(oobi: &str, answer: Option<(u16, Vec<u8>)>) -> Result<Vec<(String, Resolution)>, Failure> {
     let world = world()?;
-    let watcher = empty_watcher(&Time::new()?)?;
+    let watcher = empty_watcher(&Time::new())?;
     watcher.ingest(&world.signed(world.event(0)?)?)?;
     watcher.ingest(&world.registration(watcher.identity().prefix(), Some(oobi))?)?;
     let script = Script::default();
@@ -525,7 +525,7 @@ async fn resolve_once(oobi: &str, answer: Option<(u16, Vec<u8>)>) -> Result<Vec<
 async fn an_oobi_resolved_brings_the_log_and_the_witnesses_locations() -> Result<(), Failure> {
     let world = world()?;
     let all: Vec<&KeyEvent> = world.events.iter().collect();
-    let watcher = empty_watcher(&Time::new()?)?;
+    let watcher = empty_watcher(&Time::new())?;
     watcher.ingest(&world.signed(world.event(0)?)?)?;
     watcher.ingest(&world.registration(watcher.identity().prefix(), Some(OOBI))?)?;
     let script = Script::default();
@@ -565,7 +565,7 @@ async fn an_oobi_resolved_brings_the_log_and_the_witnesses_locations() -> Result
 #[tokio::test]
 async fn an_oobi_not_found_is_asked_again_then_fails() -> Result<(), Failure> {
     let world = world()?;
-    let watcher = empty_watcher(&Time::new()?)?;
+    let watcher = empty_watcher(&Time::new())?;
     watcher.ingest(&world.signed(world.event(0)?)?)?;
     watcher.ingest(&world.registration(watcher.identity().prefix(), Some(OOBI))?)?;
     let script = Script::default();
@@ -662,7 +662,7 @@ async fn an_oobi_refused_serving_no_stream_or_not_over_http_fails() -> Result<()
 #[test]
 fn escrows_that_wait_too_long_are_dropped() -> Result<(), Failure> {
     let world = world()?;
-    let time = Time::new()?;
+    let time = Time::new();
     let watcher = empty_watcher(&time)?;
     let mut stream = world.locations()?;
     stream.extend(world.signed(world.event(0)?)?);
@@ -670,9 +670,9 @@ fn escrows_that_wait_too_long_are_dropped() -> Result<(), Failure> {
     watcher.ingest(&stream)?;
     let hour = Duration::from_secs(3600);
 
-    time.advance(TimeDelta::minutes(59));
+    time.advance(Duration::from_mins(59));
     assert_eq!(watcher.sweep(hour)?, Swept::default());
-    time.advance(TimeDelta::minutes(2));
+    time.advance(Duration::from_mins(2));
     assert_eq!(
         watcher.sweep(hour)?,
         Swept {
