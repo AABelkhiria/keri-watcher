@@ -1,0 +1,25 @@
+[package]
+name = "keri-store-redb-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+
+[dependencies]
+keri-cesr = { version = "0.1.0", features = ["crypto"] }
+keri-kel = "0.1.4"
+keri-protocol = "0.2.3"
+keri-store-redb = { path = ".." }
+libfuzzer-sys = "0.4.13"
+redb = "4.4.0"
+
+[[bin]]
+name = "records"
+path = "fuzz_targets/records.rs"
+test = false
+doc = false
+bench = false

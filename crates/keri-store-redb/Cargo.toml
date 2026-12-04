@@ -19,8 +19,13 @@ serde.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]
+criterion.workspace = true
 keri-cesr.workspace = true
 proptest.workspace = true
+
+[[bench]]
+name = "store"
+harness = false
 
 [lints]
 workspace = true
