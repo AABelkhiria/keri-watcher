@@ -9,6 +9,8 @@
 
 - `Ingested` counts the messages left in escrow, and `Ingested::took_any` tells whether a stream
   brought anything the watcher holds.
+- `Clock` and `system_clock` give a `std::time::SystemTime`; `chrono` is no longer a dependency.
+- `curve25519-dalek` updated to 5.1.
 
 ### Fixed
 

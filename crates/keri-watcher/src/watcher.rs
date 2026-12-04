@@ -7,9 +7,7 @@
 //! dropped.
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
-use std::time::Duration;
-
-use chrono::{DateTime, TimeDelta, Utc};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use keri_kel::{Answer, KelError, Kevery, Processed};
 use keri_protocol::attachment::SignedMessageBuilder;
@@ -30,12 +28,12 @@ use crate::identity::Identity;
 use crate::status::{Counter, Health, Held, Status};
 
 /// Where the watcher reads the time from.
-pub type Clock = Box<dyn Fn() -> DateTime<Utc> + Send + Sync>;
+pub type Clock = Box<dyn Fn() -> SystemTime + Send + Sync>;
 
 /// Reads the system clock.
 #[must_use]
-pub fn system_clock() -> DateTime<Utc> {
-    Utc::now()
+pub fn system_clock() -> SystemTime {
+    SystemTime::now()
 }
 
 /// What became of the messages in a stream.
@@ -287,9 +285,7 @@ impl Watcher {
     pub fn sweep(&self, timeout: Duration) -> Result<Swept, WatcherError> {
         let at = (self.clock)();
         let now = timestamp(at)?;
-        let cutoff = TimeDelta::from_std(timeout)
-            .ok()
-            .and_then(|timeout| at.checked_sub_signed(timeout));
+        let cutoff = at.checked_sub(timeout).filter(|cutoff| *cutoff >= UNIX_EPOCH);
         let mut kevery = self.kevery();
         let expired = match cutoff {
             Some(cutoff) => kevery.expire_escrows(&timestamp(cutoff)?).map_err(WatcherError::kel)?,
@@ -546,9 +542,37 @@ fn qb64(identifier: &IdentifierPrefix) -> Result<String, WatcherError> {
     identifier.qb64().map_err(|source| WatcherError::Prefix { source })
 }
 
-fn timestamp(at: DateTime<Utc>) -> Result<Timestamp, WatcherError> {
-    Timestamp::parse(&at.format("%Y-%m-%dT%H:%M:%S%.6f+00:00").to_string())
-        .map_err(|source| WatcherError::Clock { source })
+/// `at` as keripy writes it, in UTC with microseconds; the epoch for a time before it.
+fn timestamp(at: SystemTime) -> Result<Timestamp, WatcherError> {
+    let since = at.duration_since(UNIX_EPOCH).unwrap_or_default();
+    let (year, month, day) = civil(since.as_secs() / 86_400);
+    let of_day = since.as_secs() % 86_400;
+    let text = format!(
+        "{year:04}-{month:02}-{day:02}T{:02}:{:02}:{:02}.{:06}+00:00",
+        of_day / 3600,
+        of_day % 3600 / 60,
+        of_day % 60,
+        since.subsec_micros()
+    );
+    Timestamp::parse(&text).map_err(|source| WatcherError::Clock { source })
+}
+
+/// The year, month and day of the day `days` after the epoch.
+const fn civil(days: u64) -> (u64, u64, u64) {
+    let shifted = days + 719_468;
+    let era = shifted / 146_097;
+    let day_of_era = shifted % 146_097;
+    let year_of_era = (day_of_era - day_of_era / 1460 + day_of_era / 36_524 - day_of_era / 146_096) / 365;
+    let day_of_year = day_of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
+    let shifted_month = (5 * day_of_year + 2) / 153;
+    let day = day_of_year - (153 * shifted_month + 2) / 5 + 1;
+    let month = if shifted_month < 10 {
+        shifted_month + 3
+    } else {
+        shifted_month - 9
+    };
+    let year = year_of_era + era * 400 + if month <= 2 { 1 } else { 0 };
+    (year, month, day)
 }
 
 fn single_query(stream: &[u8]) -> Result<Message, WatcherError> {
@@ -580,5 +604,30 @@ impl std::fmt::Debug for Watcher {
             .debug_struct("Watcher")
             .field("identity", &self.identity)
             .finish_non_exhaustive()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_time_is_written_as_keripy_writes_it() -> Result<(), WatcherError> {
+        for (seconds, micros, text) in [
+            (0, 0, "1970-01-01T00:00:00.000000+00:00"),
+            (951_782_399, 999_999, "2000-02-28T23:59:59.999999+00:00"),
+            (951_782_400, 0, "2000-02-29T00:00:00.000000+00:00"),
+            (1_609_459_200, 1, "2021-01-01T00:00:00.000001+00:00"),
+            (1_709_251_199, 0, "2024-02-29T23:59:59.000000+00:00"),
+            (4_102_444_800, 0, "2100-01-01T00:00:00.000000+00:00"),
+        ] {
+            let at = UNIX_EPOCH + Duration::new(seconds, micros * 1000);
+            assert_eq!(timestamp(at)?.as_str(), text);
+        }
+        assert_eq!(
+            timestamp(UNIX_EPOCH - Duration::from_secs(1))?.as_str(),
+            "1970-01-01T00:00:00.000000+00:00"
+        );
+        Ok(())
     }
 }

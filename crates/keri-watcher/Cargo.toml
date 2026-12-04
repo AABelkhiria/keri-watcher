@@ -13,7 +13,6 @@ categories.workspace = true
 
 [dependencies]
 axum.workspace = true
-chrono.workspace = true
 http-body-util.workspace = true
 hyper.workspace = true
 hyper-rustls.workspace = true
