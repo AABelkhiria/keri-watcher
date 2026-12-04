@@ -3,6 +3,18 @@
 > Following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 > and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-04
+
+### Changed
+
+- `Ingested` counts the messages left in escrow, and `Ingested::took_any` tells whether a stream
+  brought anything the watcher holds.
+
+### Fixed
+
+- An OOBI was reported resolved when every message it served was refused or left in escrow. It now
+  fails unless at least one message was accepted or already held.
+
 ## [0.1.0] - 2026-10-30
 
 First release of the watcher: a standalone service that keeps an independent, verified copy of KERI

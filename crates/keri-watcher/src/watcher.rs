@@ -45,8 +45,19 @@ pub struct Ingested {
     pub processed: usize,
     /// Messages keri-kel refused.
     pub refused: usize,
+    /// Processed messages left waiting in escrow.
+    pub escrowed: usize,
     /// Escrowed messages processed after the stream.
     pub unescrowed: usize,
+}
+
+impl Ingested {
+    /// Whether the stream brought anything the watcher now holds: a message accepted or already
+    /// held, or one released from escrow.
+    #[must_use]
+    pub const fn took_any(&self) -> bool {
+        self.processed > self.escrowed || self.unescrowed > 0
+    }
 }
 
 /// What a sweep of the escrows did.
@@ -162,6 +173,9 @@ impl Watcher {
                 Ok(processed) => {
                     debug!(said = message.event().said(), ?processed, "processed");
                     ingested.processed += 1;
+                    if matches!(processed, Processed::Escrowed(_)) {
+                        ingested.escrowed += 1;
+                    }
                 }
                 Err(error @ KelError::Store { .. }) => return Err(WatcherError::kel(error)),
                 Err(error) => {
