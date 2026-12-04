@@ -3,6 +3,12 @@
 > Following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 > and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.2]
+
+### Changed
+
+- The crates build against `keri-kel` 0.1.4 and `keri-protocol` 0.2.3.
+
 ## [0.1.1] - 2026-12-04
 
 ### Changed
