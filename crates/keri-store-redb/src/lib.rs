@@ -32,6 +32,10 @@
 
 #![forbid(unsafe_code)]
 
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+pub struct ReadmeDoctests;
+
 mod duplicity;
 
 pub use duplicity::Sighting;
