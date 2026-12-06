@@ -39,8 +39,10 @@ pub struct ReadmeDoctests;
 mod duplicity;
 
 pub use duplicity::Sighting;
+pub use redb;
 
 use std::path::Path;
+use std::sync::Arc;
 
 use keri_kel::{
     EndRoleRecord, Escrow, EscrowStore, EscrowedEvent, EscrowedQuery, EscrowedReply, KelStore, Kever, KeyStateNotice,
@@ -87,7 +89,7 @@ const TABLES: [Table; 14] = [
 /// A [`keri_kel::Store`] in a redb database.
 #[derive(Debug)]
 pub struct RedbStore {
-    database: Database,
+    database: Arc<Database>,
 }
 
 impl RedbStore {
@@ -113,8 +115,18 @@ impl RedbStore {
         )
     }
 
+    /// Keeps its tables in `database`, beside whatever other tables the database holds.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`StoreError`] when the tables cannot be set up.
+    pub fn with_database(database: Arc<Database>) -> Result<Self, StoreError> {
+        Self::ready(database)
+    }
+
     /// Creates every table, so reading one never meets a table that does not exist yet.
-    fn ready(database: Database) -> Result<Self, StoreError> {
+    fn ready(database: impl Into<Arc<Database>>) -> Result<Self, StoreError> {
+        let database = database.into();
         let transaction = database.begin_write().map_err(StoreError::new)?;
         for table in TABLES {
             transaction.open_table(table).map_err(StoreError::new)?;
