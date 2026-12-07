@@ -24,8 +24,7 @@
 //! [`Keripy`] runs each `kli` command with `HOME` set to a directory of its own and a `--base` of
 //! its own, every keystore under [`PASSCODE`], so the keystores it creates never meet another keripy's, and stops the witnesses it
 //! started and removes the directory when dropped. Witnesses listen on ports the system hands
-//! out, on `127.0.0.1` only. `--test-threads=1` keeps two runs from starting `kli` at once, which
-//! keripy's own scripts never do either.
+//! out, on `127.0.0.1` only. `--test-threads=1` keeps two runs from starting `kli` at once.
 
 use std::error::Error;
 use std::net::TcpListener;

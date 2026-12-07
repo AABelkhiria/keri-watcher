@@ -2,9 +2,7 @@
 //! ever.
 //!
 //! Every [`INTERVAL`], the sweeper drops what has waited longer than the configured timeout, then
-//! retries the rest, as [`Watcher::sweep`] does. keripy gives each escrow its own timeout, an hour
-//! for most, twenty minutes for out-of-order events and five for queries; here one timeout applies to
-//! all.
+//! retries the rest, as [`Watcher::sweep`] does. One timeout applies to every escrow.
 
 use std::sync::Arc;
 use std::time::Duration;

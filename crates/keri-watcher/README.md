@@ -92,8 +92,7 @@ OOBIs are fetched once more.
 ## Escrows
 
 Every minute, the watcher drops what has waited in keri-kel's escrows longer than
-`escrow_timeout_seconds`, then retries the rest. keripy gives each escrow its own timeout; here
-one applies to all.
+`escrow_timeout_seconds`, then retries the rest. One timeout applies to every escrow.
 
 ## Queries
 
