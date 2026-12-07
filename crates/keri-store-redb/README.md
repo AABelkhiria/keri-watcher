@@ -19,20 +19,20 @@ let kevery = Kevery::with_store(RedbStore::create("watcher.redb")?);
 
 One table per kind of record, named after keripy's tables so a dump reads like keripy's: `kevers`,
 `kels`, `sups` (superseded events), `escrows`, `receipts`, `ksns`, `ends`, `locs`, `obvs`, `oobis`,
-`rpes` and `qnfs`, and `dups`, the duplicity a watcher sees, which keri-kel does not keep: each
-event reported at a sequence number, with its source and when it was first seen. Keys are their parts joined by `.`, as keripy joins its keys, with sequence
-numbers as 32 hexadecimal digits so a log reads in order; values are keri-kel's `Record` encoding,
-readable JSON.
+`rpes` and `qnfs`; `arrivals`, the counter that orders escrowed events; and `dups`, the duplicity a
+watcher sees, which keri-kel does not keep: each event reported at a sequence number, with its
+source and when it was first seen. Keys are their parts joined by `.`, as keripy joins its keys,
+with sequence numbers as 32 hexadecimal digits so a log reads in order; values are readable JSON,
+keri-kel's `Record` encoding for what a `Kevery` holds.
 
 Each store method is one transaction: accepting an event, with moving the events it supersedes
 aside, commits together, but the several writes one message causes do not.
 
 ## Testing
 
-A `Kevery` on this store is offered a pool of real signed messages, events, witness receipts, a
-contradicting event, a recovery rotation, replies and a query, in random orders, beside a `Kevery`
-on keri-kel's in-memory store; both must reach the same outcomes and hold the same after every
-message. What the store holds must also survive closing the database and opening it again.
+A `Kevery` on this store and one on keri-kel's in-memory store are offered the same real signed
+messages in random orders and must agree after each one, also after the database is reopened. A
+corrupted record is an error, never a panic.
 
 ## License
 

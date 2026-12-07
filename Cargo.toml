@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
 members = ["crates/keri-store-redb", "crates/keri-watch", "crates/keri-watcher", "crates/keri-watcher-systest"]
+exclude = ["crates/keri-store-redb/fuzz"]
 
 [workspace.package]
 version = "0.1.1"
@@ -13,8 +14,8 @@ categories = ["cryptography"]
 
 [workspace.dependencies]
 keri-cesr = { version = "0.1.0", features = ["crypto"] }
-keri-kel = "0.1.0"
-keri-protocol = "0.2.0"
+keri-kel = "0.1.4"
+keri-protocol = "0.2.3"
 keri-store-redb = { version = "0.1.1", path = "crates/keri-store-redb" }
 keri-watch = { version = "0.1.1", path = "crates/keri-watch" }
 keri-watcher = { version = "0.1.1", path = "crates/keri-watcher" }
@@ -26,12 +27,13 @@ hyper = { version = "1.8.1", default-features = false, features = ["client", "ht
 hyper-rustls = { version = "0.27.9", default-features = false, features = ["http1", "http2", "native-tokio", "ring"] }
 hyper-util = { version = "0.1.20", default-features = false, features = ["client-legacy", "http1", "http2", "tokio"] }
 serde = { version = "1.0.228", features = ["derive"] }
-serde_json = "1.0.154"
+serde_json = "1.0.157"
 tokio = { version = "1.54.1", features = ["macros", "net", "rt-multi-thread", "signal", "time"] }
 toml = { version = "1.1.8", default-features = false, features = ["parse", "serde"] }
 tracing = { version = "0.1.44", default-features = false, features = ["std"] }
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 
+criterion = { version = "0.8.2", default-features = false, features = ["cargo_bench_support"] }
 proptest = { version = "1.11.0", default-features = false, features = ["std"] }
 tower = { version = "0.5.3", default-features = false, features = ["util"] }
 
