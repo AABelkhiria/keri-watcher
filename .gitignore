@@ -1,11 +1,6 @@
 # Cargo build output
 /target/
 
-# Fuzzing (cargo-fuzz)
-/crates/keri-store-redb/fuzz/target/
-/crates/keri-store-redb/fuzz/corpus/
-/crates/keri-store-redb/fuzz/artifacts/
-
 # Rustfmt backups and coverage profiles
 *.rs.bk
 *.profraw

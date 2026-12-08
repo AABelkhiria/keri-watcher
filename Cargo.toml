@@ -1,7 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/keri-store-redb", "crates/keri-watch", "crates/keri-watcher", "crates/keri-watcher-systest"]
-exclude = ["crates/keri-store-redb/fuzz"]
+members = ["crates/keri-watch", "crates/keri-watcher", "crates/keri-watcher-systest"]
 
 [workspace.package]
 version = "0.1.2"
@@ -14,12 +13,11 @@ categories = ["cryptography"]
 
 [workspace.dependencies]
 keri-cesr = { version = "0.1.0", features = ["crypto"] }
-keri-kel = "0.1.4"
+keri-kel = "0.2.0"
 keri-protocol = "0.2.3"
-keri-store-redb = { version = "0.1.2", path = "crates/keri-store-redb" }
+keri-store-redb = "0.2.0"
 keri-watch = { version = "0.1.2", path = "crates/keri-watch" }
 keri-watcher = { version = "0.1.2", path = "crates/keri-watcher" }
-redb = "4.4.0"
 
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
 http-body-util = "0.1.5"

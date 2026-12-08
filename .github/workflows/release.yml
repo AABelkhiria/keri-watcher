@@ -14,7 +14,7 @@ env:
   CARGO_TERM_COLOR: always
   # The crates this workflow publishes, in dependency order. Every other workspace member must
   # carry `publish = false`.
-  CRATES: keri-store-redb keri-watch keri-watcher
+  CRATES: keri-watch keri-watcher
 
 jobs:
   # Runs the dependency policy fresh on the commit being released; the scheduled and path-filtered
