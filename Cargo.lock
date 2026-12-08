@@ -860,7 +860,7 @@ dependencies = [
 
 [[package]]
 name = "keri-store-redb"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "criterion",
  "keri-cesr",
@@ -874,7 +874,7 @@ dependencies = [
 
 [[package]]
 name = "keri-watch"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "keri-protocol",
  "proptest",
@@ -882,7 +882,7 @@ dependencies = [
 
 [[package]]
 name = "keri-watcher"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "axum",
  "http-body-util",
@@ -905,7 +905,7 @@ dependencies = [
 
 [[package]]
 name = "keri-watcher-systest"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "axum",
  "keri-kel",
