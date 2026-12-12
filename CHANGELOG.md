@@ -9,7 +9,8 @@
 
 - `keri-store-redb` moved to the [keri-kel](https://github.com/AABelkhiria/keri-kel) repository and
   is no longer released from this workspace.
-- The crates build against `keri-kel` 0.2.0 and `keri-store-redb` 0.2.0.
+- The crates build against `keri-cesr` 0.1.1, `keri-kel` 0.2.1, `keri-protocol` 0.2.4 and
+  `keri-store-redb` 0.2.1.
 
 ## [0.1.2] - 2026-12-08
 

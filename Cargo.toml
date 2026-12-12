@@ -12,10 +12,10 @@ keywords = ["keri", "watcher", "key-state", "duplicity", "identity"]
 categories = ["cryptography"]
 
 [workspace.dependencies]
-keri-cesr = { version = "0.1.0", features = ["crypto"] }
-keri-kel = "0.2.0"
-keri-protocol = "0.2.3"
-keri-store-redb = "0.2.0"
+keri-cesr = { version = "0.1.1", features = ["crypto"] }
+keri-kel = "0.2.1"
+keri-protocol = "0.2.4"
+keri-store-redb = "0.2.1"
 keri-watch = { version = "0.1.2", path = "crates/keri-watch" }
 keri-watcher = { version = "0.1.2", path = "crates/keri-watcher" }
 
